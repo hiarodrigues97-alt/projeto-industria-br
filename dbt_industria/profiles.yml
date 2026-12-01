@@ -1,0 +1,15 @@
+# Sem segredos neste arquivo: tudo vem de variáveis de ambiente.
+#   PowerShell:  $env:DBT_PASSWORD="SUA_SENHA"
+#   Linux/macOS: export DBT_PASSWORD="SUA_SENHA"
+dbt_industria:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | as_number }}"
+      user: "{{ env_var('DBT_USER', 'postgres') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DBNAME', 'industria') }}"
+      schema: public
+      threads: 4

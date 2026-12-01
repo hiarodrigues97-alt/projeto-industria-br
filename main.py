@@ -16,6 +16,7 @@ Uso:
     python main.py --modo carregar       # só carrega CSVs já existentes
     python main.py --fontes bcb sidra    # só algumas fontes
     python main.py --inicio 2012
+    python main.py --modo carregar --views dbt   # marts montado pelo dbt (pasta dbt_industria)
 """
 import argparse
 import os
@@ -37,6 +38,8 @@ def main():
     ap.add_argument("--modo", choices=["tudo", "extrair", "carregar"], default="tudo")
     ap.add_argument("--fontes", nargs="+", choices=FONTES, default=list(FONTES))
     ap.add_argument("--inicio", type=int, default=2002, help="ano inicial (padrão 2002)")
+    ap.add_argument("--views", choices=["sql", "dbt"], default="sql",
+                    help="sql: recria as views de sql/views_marts.sql; dbt: o marts fica a cargo do dbt")
     ap.add_argument("--db", default=os.getenv("DATABASE_URL", DB_PADRAO),
                     help="URL SQLAlchemy do PostgreSQL (ou variável DATABASE_URL)")
     a = ap.parse_args()
@@ -54,7 +57,7 @@ def main():
     if a.modo in ("tudo", "carregar"):
         print("\n===== CARGA NO POSTGRESQL =====")
         try:
-            carregar_tudo(a.db)
+            carregar_tudo(a.db, a.views)
         except Exception as e:
             print(f"[DB] falha na carga: {erro_legivel(e)}\nVerifique se o PostgreSQL está rodando e se a "
                   f"URL/senha estão corretas (--db ou DATABASE_URL).", file=sys.stderr)

@@ -13,3 +13,11 @@ __pycache__/
 
 # Power BI (guarda cópia dos dados importados)
 *.pbix
+
+# dbt
+dbt_industria/target/
+dbt_industria/dbt_packages/
+dbt_industria/logs/
+
+.venv-dbt/
+.venv/

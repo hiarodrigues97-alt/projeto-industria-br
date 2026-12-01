@@ -55,7 +55,8 @@ O schema `staging` está criado e reservado para a etapa de transformação com 
 │   │   └── epe.py             download e inspeção das planilhas de consumo
 │   └── carga/
 │       └── postgres.py        schema raw, recriação das views do marts e log de carga
-├── sql/views_marts.sql        views do schema marts consumidas pelo Power BI
+├── sql/views_marts.sql        views do schema marts (modo sql, anterior ao dbt)
+├── dbt_industria/             modelos dbt: staging e marts, com testes e documentação
 ├── tests/                     testes unitários (sem internet nem banco)
 ├── docs/medidas_dax.md        medidas DAX do dashboard
 ├── requirements.txt
@@ -89,6 +90,17 @@ Cada módulo tem uma responsabilidade: para incluir uma nova fonte, basta criar 
    Opções úteis: `--modo extrair`, `--modo carregar`, `--fontes bcb sidra` e `--inicio 2012`.
 5. Execute `sql/views_marts.sql` no banco para criar as views do schema marts.
 6. No Power BI Desktop, use **Obter dados → Banco de dados PostgreSQL**, informe o servidor e o banco `industria` e selecione as views do schema `marts`.
+
+## dbt
+
+A camada de transformação também existe como projeto dbt (`dbt_industria/`): modelos `staging`
+e `marts`, testes de qualidade e documentação com grafo de linhagem. Passo a passo em
+[dbt_industria/README.md](dbt_industria/README.md).
+
+```
+python main.py --modo carregar --views dbt    # carrega o raw
+cd dbt_industria && dbt build                 # monta staging e marts e roda os testes
+```
 
 ## Testes
 
@@ -129,7 +141,7 @@ Quatro páginas: visão geral, setores, energia × produção e macro.
 - [x] Carga no PostgreSQL (schema raw) e views no schema marts
 - [x] Dashboard no Power BI
 - [ ] Tratamento dos dados da EPE (os arquivos são baixados e carregados como texto no raw; falta o parser por classe de consumo)
-- [ ] Camada de transformação com dbt (staging e marts)
+- [x] Camada de transformação com dbt (staging e marts), com testes
 - [ ] Orquestração da atualização com Airflow
 - [ ] Migração do banco para o Azure
 

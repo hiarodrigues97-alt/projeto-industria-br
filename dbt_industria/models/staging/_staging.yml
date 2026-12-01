@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_pimpf_brasil
+    description: PIM-PF Brasil limpa. Uma linha por mês, variável e atividade.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [data, variavel_codigo, atividade_codigo]
+    columns:
+      - name: data
+        data_tests: [not_null]
+      - name: variavel_codigo
+        data_tests: [not_null]
+      - name: atividade_codigo
+        data_tests: [not_null]
+      - name: valor
+        data_tests: [not_null]
+
+  - name: stg_pimpf_uf
+    description: PIM-PF por UF limpa. Uma linha por mês, UF, variável e atividade.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [data, uf_codigo, variavel_codigo, atividade_codigo]
+    columns:
+      - name: data
+        data_tests: [not_null]
+      - name: uf_codigo
+        data_tests: [not_null]
+
+  - name: stg_bcb_mensal
+    description: Séries do Banco Central consolidadas por mês.
+    columns:
+      - name: data
+        data_tests: [not_null, unique]
+
+  - name: stg_ons_carga_mensal
+    description: Carga média mensal (MWmed) por subsistema.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [data, id_subsistema]
+    columns:
+      - name: id_subsistema
+        data_tests:
+          - accepted_values:
+              values: ["N", "NE", "S", "SE"]
+              config:
+                severity: warn
+      - name: carga_mwmed
+        data_tests: [not_null]

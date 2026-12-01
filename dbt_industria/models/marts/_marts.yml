@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: dim_calendario
+    description: Calendário mensal usado como tabela de datas no Power BI.
+    columns:
+      - name: data
+        data_tests: [unique, not_null]
+
+  - name: dim_atividade
+    description: Atividades industriais (CNAE) com nome curto e nível hierárquico.
+    columns:
+      - name: atividade_codigo
+        data_tests: [unique, not_null]
+      - name: nivel
+        data_tests:
+          - accepted_values:
+              values: ["Indústria geral", "Seção", "Divisão da transformação"]
+
+  - name: fato_pimpf_brasil
+    description: Produção física industrial, Brasil.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [data, variavel_codigo, atividade_codigo]
+    columns:
+      - name: data
+        data_tests:
+          - relationships:
+              to: ref('dim_calendario')
+              field: data
+      - name: atividade_codigo
+        data_tests:
+          - relationships:
+              to: ref('dim_atividade')
+              field: atividade_codigo
+
+  - name: fato_pimpf_uf
+    description: Produção física industrial por UF.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [data, uf_codigo, variavel_codigo, atividade_codigo]
+    columns:
+      - name: data
+        data_tests:
+          - relationships:
+              to: ref('dim_calendario')
+              field: data
+      - name: atividade_codigo
+        data_tests:
+          - relationships:
+              to: ref('dim_atividade')
+              field: atividade_codigo
+
+  - name: fato_macro
+    description: Selic, IPCA, câmbio e IBC-Br por mês.
+    columns:
+      - name: data
+        data_tests:
+          - unique
+          # O câmbio e o IPCA podem ter meses além do último mês da PIM-PF (fora do calendário)
+          - relationships:
+              to: ref('dim_calendario')
+              field: data
+              config:
+                severity: warn
+
+  - name: fato_carga
+    description: Carga de energia (MWmed) por subsistema e mês.
+    columns:
+      - name: data
+        data_tests:
+          - relationships:
+              to: ref('dim_calendario')
+              field: data
+              config:
+                severity: warn

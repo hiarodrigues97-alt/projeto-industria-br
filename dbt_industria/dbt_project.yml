@@ -1,0 +1,20 @@
+name: dbt_industria
+version: "1.0.0"
+config-version: 2
+profile: dbt_industria
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  dbt_industria:
+    # Tabelas (e não views): o carregamento do raw recria as tabelas com DROP, e uma view
+    # dependente do raw impediria isso. Com tabelas, não há dependência no banco.
+    staging:
+      +materialized: table
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts

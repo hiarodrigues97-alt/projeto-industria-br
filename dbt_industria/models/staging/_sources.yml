@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Cópia fiel das fontes públicas, carregada pelo pipeline Python (main.py).
+    tables:
+      - name: pimpf_brasil
+        description: PIM-PF (IBGE, SIDRA tabela 8888), Brasil por seção e atividade industrial.
+      - name: pimpf_uf
+        description: PIM-PF (IBGE, SIDRA tabela 8159) por Unidade da Federação.
+      - name: bcb_mensal
+        description: Séries do Banco Central (SGS) consolidadas por mês.
+        columns:
+          - name: data
+            data_tests:
+              - not_null
+      - name: ons_carga_mensal
+        description: Carga de energia por subsistema (ONS), média mensal em MWmed.

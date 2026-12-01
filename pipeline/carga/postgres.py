@@ -76,9 +76,27 @@ def criar_views(engine):
         print(f"[DB] não foi possível criar as views: {erro_legivel(e)}")
 
 
-def carregar_tudo(db_url):
+def remover_views_legadas(engine):
+    """No modo dbt, staging e marts são tabelas. Views antigas (criadas pelo modo sql) que
+    dependem do raw impediriam a recarga, então só as VIEWS são removidas."""
+    from sqlalchemy import text
+    with engine.begin() as c:
+        views = c.execute(text(
+            "SELECT table_schema, table_name FROM information_schema.views "
+            "WHERE table_schema IN ('staging', 'marts')")).fetchall()
+        for schema, nome in views:
+            c.execute(text(f'DROP VIEW IF EXISTS "{schema}"."{nome}" CASCADE'))
+    if views:
+        print(f"[DB] {len(views)} view(s) antiga(s) removida(s) de staging/marts (modo dbt)")
+
+
+def carregar_tudo(db_url, modo_views="sql"):
+    """modo_views: 'sql' recria as views de sql/views_marts.sql; 'dbt' deixa o marts para o dbt."""
     engine = conectar(db_url)
-    recriar_marts(engine)
+    if modo_views == "dbt":
+        remover_views_legadas(engine)
+    else:
+        recriar_marts(engine)
     # 1) tabelas principais geradas na extração
     for nome in ["pimpf_brasil", "pimpf_uf", "bcb_mensal", "ons_carga_mensal"]:
         f = OUT / f"{nome}.csv"
@@ -104,7 +122,10 @@ def carregar_tudo(db_url):
         for aba, d in abas.items():
             d.columns = [f"col_{i}" for i in range(d.shape[1])]
             carregar_tabela(engine, d, f"epe_{norm_nome(unquote(f.stem), 28)}_{norm_nome(aba, 28)}")
-    criar_views(engine)
+    if modo_views == "sql":
+        criar_views(engine)
+    else:
+        print("[DB] modo dbt: rode 'dbt build' na pasta dbt_industria para montar staging e marts")
     # resumo
     from sqlalchemy import text
     with engine.connect() as c:
